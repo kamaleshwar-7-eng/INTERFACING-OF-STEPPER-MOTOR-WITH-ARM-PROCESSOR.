@@ -111,6 +111,90 @@ int main(void)
         }
     }
 }
+// 2nd Program
+#include <lpc17xx.h>
+#include "gpio.h"
+
+#define pin1 20
+#define pin2 21
+#define pin3 22
+#define pin4 23
+
+#define control LPC_GPIO1->FIOPIN
+
+void cmotor1(void)
+{
+    control |=  (1 << pin1);
+    control |=  (1 << pin2);
+    control &= ~(1 << pin3);
+    control &= ~(1 << pin4);
+}
+
+void cmotor2(void)
+{
+    control &= ~(1 << pin1);
+    control |=  (1 << pin2);
+    control |=  (1 << pin3);
+    control &= ~(1 << pin4);
+}
+
+void cmotor3(void)
+{
+    control &= ~(1 << pin1);
+    control &= ~(1 << pin2);
+    control |=  (1 << pin3);
+    control |=  (1 << pin4);
+}
+
+void cmotor4(void)
+{
+    control |=  (1 << pin1);
+    control &= ~(1 << pin2);
+    control &= ~(1 << pin3);
+    control |=  (1 << pin4);
+}
+
+void delay_ms(unsigned int ms)
+{
+    unsigned int i, j;
+
+    for (i = 0; i < ms; i++)
+    {
+        for (j = 0; j < 20000; j++);
+    }
+}
+
+int main(void)
+{
+    SystemInit();
+
+    // Configure GPIO pins P1.20 to P1.23 as GPIO
+    LPC_PINCON->PINSEL2 &= ~((3U << 8)  |
+                             (3U << 10) |
+                             (3U << 12) |
+                             (3U << 14));
+
+    // Configure pins as outputs
+    LPC_GPIO1->FIODIR |= (1U << pin1) |
+                         (1U << pin2) |
+                         (1U << pin3) |
+                         (1U << pin4);
+
+    while (1)
+    {
+        cmotor1();
+        delay_ms(50);
+
+        cmotor2();
+        delay_ms(50);
+
+        cmotor3();
+        delay_ms(50);
+
+        cmotor4();
+        delay_ms(50);
+    }
+}
 ```
 
 ## WORKING PRINCIPLE
